@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 
 from pydantic import BaseModel
 from dotenv import load_dotenv
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage,AIMessage
 from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
@@ -58,14 +58,13 @@ def  chat(req: ChatRequest):
             {"configurable": {"thread_id": req.thread_id}},
         )
         reply = []
-        tup = cp.get_tuple({"configurable": {"thread_id": "thread_1"}})
+        tup=cp.get_tuple({"configurable": {"thread_id": "thread_1"}})
         for m in tup.checkpoint["channel_values"]["messages"]:
-            if m.type == "human":
-                print(m.content)
-                reply.append(m.content)
-            if m.type == "ai":
-                print(m.content)
-                reply.append(m.content)
+            if m.type=="human":
+                reply.append(HumanMessage(content=m.content))
+            if m.type=="ai":
+                reply.append(AIMessage(content=m.content))
+
 
 
         reply.append(response1["messages"][-1].content)
